@@ -11,7 +11,8 @@ slagverk is a norns drum machine: faithful 808/909 voices (SuperCollider UGens) 
 - **Build plan**: issues #2–#8, one step each (engine, library, standalone sequencer, voice page + MIDImix, MIDI in, grid, sampler). The lagom side is lagom#37. LXR later.
 - Step 1 (#2, engine + plugin check) done: 808 kit passed the ear test 2026-11-27.
 - Step 2 (#3, Lua library) done, ear-tested 2026-11-27. Levels use Audiogrid's Drum Machine level tables (gain version 2: gain = trim × make-up, default Level from the loudness targets); the user approved publishing them 2026-11-27.
-- Step 3 (#4, standalone sequencer) built and REPL-tested 2026-11-27 (timing, swing, chaining, pset pairing, autosave), **waiting for the user's ear test**. Next after that: #5, voice page + MIDImix.
+- Step 3 (#4, standalone sequencer) done, ear-tested 2026-11-27. Known issue #9 (808 OH + cymbal phase: per-voice metal banks; upstream fix, tretiotre/audiogrid#1801).
+- lagom playback (lagom#37, lagom's `lib/drums.lua`) done before #5 at the user's request, 2026-11-27, waiting for the ear test. Library API version `S.API` (lib/slagverk.lua) = 1; bump it when a change breaks hosts. **Next: #5, voice page + MIDImix** (in the library, used by both slagverk and lagom).
 
 ## Decided (user, 2026-11-27; summary, details in `docs/design.md`)
 
