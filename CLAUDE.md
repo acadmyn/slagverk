@@ -9,7 +9,7 @@ slagverk is a norns drum machine: faithful 808/909 voices (SuperCollider UGens) 
 - **Every product decision is in `docs/design.md`** (design round done 2026-11-27). Read it before changing behavior; don't re-ask settled questions.
 - Done: all 20 voices as UGens (`SlagBd808` … `SlagRide909`, list in `README.md`), null-tested (slagverk#1 has the tables and CPU figures). The plugin is installed on the user's norns.
 - **Build plan**: issues #2–#8, one step each (engine, library, standalone sequencer, voice page + MIDImix, MIDI in, grid, sampler). The lagom side is lagom#37. LXR later.
-- Step 1 (#2, engine + plugin check) built, waiting for the user's ear test. `slagverk.lua` is still a test stub (K3 plays a beat on kit 1).
+- Step 1 (#2, engine + plugin check) done: 808 kit passed the ear test 2026-11-27 (909 kit not tried by ear yet). **Next: #3, the Lua library.** `slagverk.lua` is still a test stub (K3 plays a beat on kit 1).
 
 ## Decided (user, 2026-11-27; summary, details in `docs/design.md`)
 
