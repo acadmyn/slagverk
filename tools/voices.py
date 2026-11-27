@@ -59,6 +59,10 @@ def main():
                "\t\tif(trig.rate != \\audio) { trig = T2A.ar(trig) };",
                f"\t\t^this.multiNew('audio', {', '.join(names)})",
                "\t}", "}", ""]
+    # The voice list for the engine: [UGen name, param defaults (module order, Tape last), has velocity].
+    sc += ["SlagVoices {", "\t*list { ^[",
+           ",\n".join(f"\t\t[\\{r['name']}, [{', '.join(fmt(d) for _, d in r['params'])}], {'true' if r['vel'] else 'false'}]" for r in R),
+           "\t] }", "}", ""]
     open(os.path.join(root, "ugens/classes/Slagverk.sc"), "w").write("\n".join(sc))
     json.dump(R, open(os.path.join(root, "tools/voices.json"), "w"), indent=1)
     print(f"{len(R)} voices")

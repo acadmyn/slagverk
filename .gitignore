@@ -1,3 +1,4 @@
-ugens/bin/
+ugens/bin/*
+!ugens/bin/SlagverkUGens.so
 tools/bin/
 .DS_Store

@@ -7,8 +7,10 @@
 set -euo pipefail
 HOST="${NORNS_SSH:-we@norns.tretiotre.local}"
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
-rsync -a --delete --exclude .git --exclude tools/bin --exclude ugens/bin "$DIR/" "$HOST:/home/we/dust/code/slagverk/"
+rsync -a --delete --exclude .git --exclude tools/bin --exclude "ugens/bin/*" "$DIR/" "$HOST:/home/we/dust/code/slagverk/"
 ssh "$HOST" 'cd ~/dust/code/slagverk && sh ugens/build.sh'
+# The built plugin is committed (ugens/bin/SlagverkUGens.so): norns users install from git and can't build.
+mkdir -p "$DIR/ugens/bin" && scp -q "$HOST:/home/we/dust/code/slagverk/ugens/bin/SlagverkUGens.so" "$DIR/ugens/bin/"
 if [ "${1:-}" = "--install" ]; then
   ssh "$HOST" 'mkdir -p ~/.local/share/SuperCollider/Extensions/slagverk &&
     cp ~/dust/code/slagverk/ugens/bin/SlagverkUGens.so ~/.local/share/SuperCollider/Extensions/slagverk/ &&

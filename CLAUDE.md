@@ -8,7 +8,8 @@ slagverk is a norns drum machine: faithful 808/909 voices (SuperCollider UGens) 
 
 - **Every product decision is in `docs/design.md`** (design round done 2026-11-27). Read it before changing behavior; don't re-ask settled questions.
 - Done: all 20 voices as UGens (`SlagBd808` … `SlagRide909`, list in `README.md`), null-tested (slagverk#1 has the tables and CPU figures). The plugin is installed on the user's norns.
-- **Build plan**: issues #2–#8, one step each (engine, library, standalone sequencer, voice page + MIDImix, MIDI in, grid, sampler). The lagom side is lagom#37. Not started: everything after the voices; LXR later.
+- **Build plan**: issues #2–#8, one step each (engine, library, standalone sequencer, voice page + MIDImix, MIDI in, grid, sampler). The lagom side is lagom#37. LXR later.
+- Step 1 (#2, engine + plugin check) built, waiting for the user's ear test. `slagverk.lua` is still a test stub (K3 plays a beat on kit 1).
 
 ## Decided (user, 2026-11-27; summary, details in `docs/design.md`)
 
@@ -28,6 +29,8 @@ slagverk is a norns drum machine: faithful 808/909 voices (SuperCollider UGens) 
 - `ugens/src/driver.h` runs one module per sample: trigger → input 0 as 10 V, velocity → input 1 (909s), `process()`, output `/ 5.f` (exactly as Audiogrid's audio-out; `* 0.2f` rounds differently). The trigger is seeded LOW so a hit on sample 0 fires. Used by the UGens and by `tools/ref.cc`.
 - `tools/voices.py` is the voice list (params in module order, defaults); it generates `ugens/src/voices.h`, `ugens/classes/Slagverk.sc` and `tools/voices.json`. UGen inputs: trig, (vel), params…, tape. A control-rate trig becomes `T2A.ar`.
 - Build flags: `-O2 -ffp-contract=off -mcpu=cortex-a53 -mfpu=neon-fp-armv8 -mfloat-abi=hard`. No FMA, because WebAssembly (Audiogrid) never fuses, and fusing differed between the plugin and the tools.
+- `lib/Engine_Slagverk.sc`: kits (`SlagKit`, a Group in `context.xg` + one 2-channel audio bus per voice) of 8 persistent voice synths (`slag_<UGen>`, controls `p1`…`pn` in module order with Tape last, `vel`, `level`, `pan`, `klevel`). A hit = a `slag_trig` synth at the head of the kit group writing one impulse with OffsetOut (bus ch 0 = hit, height = velocity; ch 1 = choke), sent as a bundle `delay` (10 ms) ahead. The voice list comes from `SlagVoices.list` (generated into `Slagverk.sc` by `tools/voices.py`).
+- `lib/plugin.lua`: `P.check()` at a script's top level copies the `.so` when missing/changed and reports whether the engine can load (`P.problem` = "restart" / "no plugin"). The built `ugens/bin/SlagverkUGens.so` is committed (users install from git); `tools/deploy.sh` fetches it back after building.
 - Nothing in a UGen constructor may allocate (SC builds units in the audio thread); shared tables are built in `PluginLoad` (`slag::warm()`).
 
 ## Workflow
@@ -42,6 +45,10 @@ slagverk is a norns drum machine: faithful 808/909 voices (SuperCollider UGens) 
 - norns: armv7l, g++/cmake, scsynth 3.13, plugin headers in `/usr/local/include/SuperCollider/{plugin_interface,common}`.
 - **scsynth does not load plugins from `~/dust`** (it runs without `-U`), but sclang does compile classes from `~/dust`.
 - sclang REPL: `NORNS_PORT=5556 python3 tools/repl.py '…'` (maiden's `sclang -i maiden`; code must end with ESC, which repl.py adds). `s.sync` fails outside a Routine; use `fork { … }`. Matron REPL is the default port 5555.
+- **Engine timing** (measured, `tools/probe.scd`, 100 hits at 125 ms on `clock.sync`): without a timestamp hits snap to JACK's 128-sample period (2.67 ms), std ~1.1 ms, worst ±3 ms. Bundles below ~8 ms ahead arrive late (scsynth logs `late`) and snap the same way; at 10 ms none are late, std ~0.5 ms, worst ±1.3 ms (what's left is the Lua clock and transport).
+- **Engine CPU** (scsynth avgCPU): no kit 4.7%, an idle 8-voice kit +2.2%, all 8 voices hit at 8 Hz: 808 kit +10%, 909 kit +12%.
+- UGen quirks: `FreeSelf.kr(1)` never fires (it starts from its input); `Impulse.ar(0)` is one sample of 1.
+- **After a norns restart, wait for sclang before loading a script.** A load sent too early is lost and leaves `engine.is_loading` stuck at true, so every later load silently skips init. Fix: `rawset(engine, "is_loading", false)`, then load again.
 - scsynth flushes denormals to zero; `tools/ref.cc` does too (`flushDenormals`).
 - CPU per sounding voice (% of one Pi 4 core, Tape off): most 0.3–1.5, 909 BD 2.4, 909 toms 3.6, 909 SD 6.2.
 - In Audiogrid the 909 BD is a Rack module only (`bd909.h`, no `AG909_NO_RACK`), which is why everything runs through the Rack stand-in.

@@ -141,3 +141,28 @@ SlagRide909 : UGen {
 		^this.multiNew('audio', trig, vel, tune, transpose, drive, tape)
 	}
 }
+
+SlagVoices {
+	*list { ^[
+		[\SlagBd808, [0.5, 0.5, 0.5, 0.5, 0.5, 0, 0], false],
+		[\SlagSd808, [0.5, 0.5, 0.5, 0.5, 0, 0], false],
+		[\SlagTom808, [0.5, 0.5, 1, 0.5, 0.5, 0, 0], false],
+		[\SlagRim808, [0.5, 0.5, 0.5, 0, 0], false],
+		[\SlagCl808, [0.5, 0.5, 0, 0], false],
+		[\SlagClap808, [0.5, 0.5, 0.5, 0, 0], false],
+		[\SlagMa808, [0.5, 0.5, 0, 0], false],
+		[\SlagCb808, [0.5, 0.5, 0.5, 0, 0], false],
+		[\SlagCy808, [0.5, 0.5, 0.5, 0, 0], false],
+		[\SlagOh808, [0.5, 0.5, 0.5, 0, 0], false],
+		[\SlagCh808, [0.5, 0.5, 0.5, 0, 0], false],
+		[\SlagBd909, [0.5, 0.5, 0.5, 1, 0.0005, 0, 0], true],
+		[\SlagSd909, [0.5, 0.5, 0.5, 0.5, 0.5, 0, 1, 0], true],
+		[\SlagTom909, [0.5, 0.5, 1, 0.5, 0.5, 0, 1, 0], true],
+		[\SlagRim909, [0.5, 0.5, 0.5, 0, 1, 0], true],
+		[\SlagClap909, [0.5, 0.5, 0.5, 0, 1, 0], true],
+		[\SlagCh909, [0.5, 0, 1, 0], true],
+		[\SlagOh909, [0.5, 0, 1, 0], true],
+		[\SlagCrash909, [0.5, 0, 1, 0], true],
+		[\SlagRide909, [0.5, 0, 1, 0], true]
+	] }
+}
