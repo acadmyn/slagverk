@@ -2,3 +2,4 @@ ugens/bin/*
 !ugens/bin/SlagverkUGens.so
 tools/bin/
 .DS_Store
+__pycache__/
