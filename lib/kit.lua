@@ -5,6 +5,8 @@
 --
 -- Per voice: engine (a UGen name from lib/voices.lua, or "off"), the shared controls level (0-1), tune (semitones),
 -- pan (-1..1), choke (0 = none, 1-4), tape (0-1), and the engine knobs in real units keyed by module param ("decay").
+-- kit:set(v, key, x) sets a shared control, kit:set_k(v, key, x) an engine knob. Level is scaled by the engine's gain
+-- (Audiogrid's level trims); choosing an engine sets Level to the engine's default.
 -- Engine knobs sit in slots P1-P8 by role; the edit API works on the selected voice with 0-1 values:
 --   kit:select(v)  kit:knob_label(n)  kit:knob_text(n)  kit:get_knob(n)  kit:set_knob(n, x)  kit:delta_knob(n, d)
 --   shared n = 1 level, 2 tune, 3 pan, 4 choke, 5 tape:  kit:shared_label(n)  kit:shared_text(n)  get/set/delta_shared
@@ -150,11 +152,19 @@ function Kit:engine_of(v)
   return V.engines[self.voices[v].engine]
 end
 
+-- The voice's gain per unit of Level (Audiogrid's trim x make-up; the 808 congas have their own).
+local function voice_gain(x)
+  local e = V.engines[x.engine]
+  if not e then return 1 end
+  if e.gain_conga and (x.k.drum or 0) >= 3 then return e.gain_conga end
+  return e.gain
+end
+
 -- Sends everything about voice v to the engine.
 function Kit:send_voice(v)
   if not Kit.ready() then return end
   local x, id = self.voices[v], self.id
-  engine.level(id, v, x.level)
+  engine.level(id, v, x.level * voice_gain(x))
   engine.pan(id, v, x.pan)
   engine.choke(id, v, x.choke)
   engine.voice(id, v, x.engine)
@@ -165,13 +175,15 @@ function Kit:send_voice(v)
   engine.param(id, v, e.tape, x.tape)
 end
 
--- Sets voice v's engine; knobs go to the engine's defaults (or the given table of knob values by key).
-function Kit:set_engine(v, name, knobs, from_param)
+-- Sets voice v's engine. Knobs go to the engine's defaults (or the given table of knob values by key), Level to the
+-- engine's default Level (or the given level); the other shared controls stay.
+function Kit:set_engine(v, name, knobs, from_param, level)
   local x = self.voices[v]
   if name ~= "off" and not V.engines[name] then name = "off" end
   x.engine = name
   x.k = {}
   local e = V.engines[name]
+  x.level = util.clamp(tonumber(level) or (e and e.level) or x.level, 0, 1)
   if e then
     for _, slot in pairs(e.slots) do
       local val = knobs and tonumber(knobs[slot.key]) or slot.default
@@ -182,17 +194,18 @@ function Kit:set_engine(v, name, knobs, from_param)
   if self.has_params then self:sync_voice_params(v, from_param) end
 end
 
--- Sets a shared control ("level", "tune", "pan", "choke", "tape") or an engine knob (module key) in real units.
+-- Sets a shared control ("level", "tune", "pan", "choke", "tape") in real units.
 function Kit:set(v, key, val, from_param)
   local x = self.voices[v]
-  if not x then return end
   local r = Kit.RANGE[key]
-  if r then
+  if x and r then
     val = util.clamp(val, r[1], r[2])
     if key == "choke" then val = math.floor(val + 0.5) end
     x[key] = val
     if Kit.ready() then
-      if key == "level" or key == "pan" or key == "choke" then
+      if key == "level" then
+        engine.level(self.id, v, val * voice_gain(x))
+      elseif key == "pan" or key == "choke" then
         engine[key](self.id, v, val)
       else
         local e = V.engines[x.engine]
@@ -203,16 +216,24 @@ function Kit:set(v, key, val, from_param)
       local pv = key == "choke" and val + 1 or val
       params:set(self.prefix .. "v" .. v .. "_" .. key, pv, true)
     end
-    return
   end
-  local e = V.engines[x.engine]
+end
+
+-- Sets an engine knob by its module param key ("decay"; separate from the shared controls, since some modules have a
+-- param named "tune") in real units.
+function Kit:set_k(v, key, val, from_param)
+  local x = self.voices[v]
+  local e = x and V.engines[x.engine]
   if not e then return end
   for n, slot in pairs(e.slots) do
     if slot.key == key then
       val = util.clamp(val, slot.min, slot.max)
       if slot_switch(slot) then val = math.floor(val + 0.5) end
       x.k[key] = val
-      if Kit.ready() then engine.param(self.id, v, slot.p, module_value(slot, val)) end
+      if Kit.ready() then
+        engine.param(self.id, v, slot.p, module_value(slot, val))
+        if key == "drum" and e.gain_conga then engine.level(self.id, v, x.level * voice_gain(x)) end
+      end
       if self.has_params and not from_param then
         params:set(self.prefix .. "v" .. v .. "_p" .. n, to_norm(slot.min, slot.max, val), true)
       end
@@ -251,7 +272,7 @@ end
 function Kit:set_knob(n, t, v, from_param)
   v = v or self.selected
   local s = self:slot(n, v)
-  if s then self:set(v, s.key, from_norm(s.min, s.max, t), from_param) end
+  if s then self:set_k(v, s.key, from_norm(s.min, s.max, t), from_param) end
 end
 
 function Kit:delta_knob(n, d, v)
@@ -259,7 +280,7 @@ function Kit:delta_knob(n, d, v)
   local s = self:slot(n, v)
   if not s then return end
   if slot_switch(s) then
-    self:set(v, s.key, self.voices[v].k[s.key] + (d > 0 and 1 or -1))
+    self:set_k(v, s.key, self.voices[v].k[s.key] + (d > 0 and 1 or -1))
   else
     self:set_knob(n, self:get_knob(n, v) + d, v)
   end
@@ -327,13 +348,12 @@ function Kit:load_state(t)
   for v = 1, Kit.VOICES do
     local s = vs[v] or {}
     local x = self.voices[v]
-    for _, key in ipairs(Kit.SHARED) do
+    for _, key in ipairs({ "tune", "pan", "choke", "tape" }) do
       local r = Kit.RANGE[key]
-      local def = key == "level" and 1 or 0
-      x[key] = util.clamp(tonumber(s[key]) or def, r[1], r[2])
+      x[key] = util.clamp(tonumber(s[key]) or 0, r[1], r[2])
     end
     x.choke = math.floor(x.choke + 0.5)
-    self:set_engine(v, s.engine or "off", s.k)
+    self:set_engine(v, s.engine or "off", s.k, false, s.level)
   end
 end
 
