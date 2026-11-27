@@ -32,6 +32,7 @@ The script will do this itself once it exists. Copy only the `.so`: the classes 
 - `tools/voices.py`: the voice list; regenerates `voices.h`, `Slagverk.sc` and `voices.json`
 - `tools/nulltest.py`: renders every voice through the UGen (non-realtime, on the norns) and compares it with the native reference, Audiogrid's fitting renderers and Audiogrid's WebAssembly build (`tools/wasmref.mjs`)
 - `tools/repl.py`: REPL client for matron (default) or sclang (`NORNS_PORT=5556`)
+- `tools/deploy.sh`: sync + build on the norns (`--install` also installs the plugin and restarts)
 
 ## License
 
