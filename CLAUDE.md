@@ -6,24 +6,21 @@ slagverk is a norns drum machine: faithful 808/909 voices (SuperCollider UGens) 
 
 ## Status (2026-11-27)
 
+- **Every product decision is in `docs/design.md`** (design round done 2026-11-27). Read it before changing behavior; don't re-ask settled questions.
 - Done: all 20 voices as UGens (`SlagBd808` … `SlagRide909`, list in `README.md`), null-tested (slagverk#1 has the tables and CPU figures). The plugin is installed on the user's norns.
-- **Not started**: the engine (`lib/Engine_Slagverk.sc`), the Lua library for hosts, the standalone script, the sampler, LXR voices.
-- **Next session**: settle the open design questions on #1 with the user, write them into `docs/design.md`, then build in small steps (one issue each), as in lagom.
+- **Build plan**: issues #2–#8, one step each (engine, library, standalone sequencer, voice page + MIDImix, MIDI in, grid, sampler). The lagom side is lagom#37. Not started: everything after the voices; LXR later.
 
-## Decided (user, 2026-11-27; don't re-ask)
+## Decided (user, 2026-11-27; summary, details in `docs/design.md`)
 
 - Separate repo/script. Hosts set `engine.name = "Slagverk"` and `include("slagverk/lib/...")`. A host must never ship its own copy of the engine or classes (SuperCollider fails on duplicate class names). lagom shows a `norns` port for drum tracks only when slagverk is installed, and stays MIDI-only otherwise.
 - Standalone: **both** its own step sequencer and MIDI input.
-- Voice model (from Audiogrid's Drum Machine): up to 8 voices per kit; each picks an engine (synth voice or sampler); shared Level, Tune, Pan, Choke (groups 0–4); engine knobs in slots P1–P8 by convention: 1 Decay, 2 Tone, 3 Snap/Click, 4 Sweep, 5 Drive, 6–8 engine-specific, with an empty slot rather than a different role. Velocity sets the level (and the accent on 909s: accent = drive + velocity − 1).
+- Voice model (from Audiogrid's Drum Machine): up to 8 voices per kit; each picks an engine (synth voice or sampler); shared Level, Tune, Pan, Choke (groups 0–4), Tape; engine knobs in slots P1–P8 by convention: 1 Decay, 2 Tone, 3 Snap/Click, 4 Sweep, 5 Drive, 6–8 engine-specific, with an empty slot rather than a different role. Velocity sets the level (and the accent on 909s: accent = drive + velocity − 1).
 - Kits: one per drum track **in the host's set** (slots switch patterns, not sounds), plus named kit presets.
 - v1 = the 808 and 909 sets + a sampler. LXR later (GPL firmware C at 44 140 Hz in 64-sample blocks, so it needs a resampler; ask before publishing it, see Privacy).
-- MIDImix editing (in lagom), Elektron-style: on the voice page, top knob row = P1–P8, middle row = Level, Tune, Pan, Choke for the selected voice; faders and bottom row unchanged.
+- Voice editing lives in slagverk's library (voice page into a host-supplied buffer + edit API), shared by the script and hosts. MIDImix, Elektron-style: top knob row = P1–P8, middle row = Level, Tune, Pan, Choke, Tape for the selected voice; faders and bottom row unchanged.
+- Always Extended (no Authentic switch); x0x sequencer with an accent row; GM note map on channel 10; sampler from SC built-ins; timestamped hits + offset param; never touch system FX.
 - The plugin is installed in `~/.local/share/SuperCollider/Extensions/slagverk/` (the user agreed). The script must later do this copy itself on first run and whenever the `.so` changes, then ask for SYSTEM › RESTART.
 - License GPL-3.0. Third-party recordings in `cym909_rom.h` are attributed in `ugens/dsp/SOURCE.md`; keep that.
-
-## Open (for #1)
-
-Sequencer design; MIDI note map and channel (GM 36 38 42 46 …?); sampler files (`dust/audio`) and knobs; whether MIDImix voice editing lives in slagverk's library or in lagom; latency offset against external MIDI gear; output level, norns reverb/compressor; Tape per voice or per kit; two host tracks on the internal output?
 
 ## How it works
 
