@@ -7,72 +7,72 @@ local V = {}
 V.list = { "SlagBd808", "SlagSd808", "SlagTom808", "SlagRim808", "SlagCl808", "SlagClap808", "SlagMa808", "SlagCb808", "SlagCy808", "SlagOh808", "SlagCh808", "SlagBd909", "SlagSd909", "SlagTom909", "SlagRim909", "SlagClap909", "SlagCh909", "SlagOh909", "SlagCrash909", "SlagRide909" }
 
 V.engines = {
-  SlagBd808 = { label = "808 BD", np = 7, vel = false, tune = 6, tape = 7, gain = 0.972, level = 0.9,
+  SlagBd808 = { label = "808 BD", short = "BD", np = 7, vel = false, tune = 6, tape = 7, gain = 0.972, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "click", p = 3, label = "Click", kind = "pct", min = 0, max = 1, default = 0.5 },
       [4] = { key = "sweep", p = 4, label = "Sweep", kind = "pct", min = 0, max = 1, default = 0.5 },
       [5] = { key = "drive", p = 5, label = "Drive", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagSd808 = { label = "808 SD", np = 6, vel = false, tune = 5, tape = 6, gain = 1.5327, level = 0.9,
+  SlagSd808 = { label = "808 SD", short = "SD", np = 6, vel = false, tune = 5, tape = 6, gain = 1.5327, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "snappy", p = 3, label = "Snappy", kind = "pct", min = 0, max = 1, default = 0.5 },
       [4] = { key = "sweep", p = 4, label = "Sweep", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagTom808 = { label = "808 Tom", np = 7, vel = false, tune = 6, tape = 7, gain = 0.8288, level = 0.9, gain_conga = 0.85,
+  SlagTom808 = { label = "808 Tom", short = "TOM", np = 7, vel = false, tune = 6, tape = 7, gain = 0.8288, level = 0.9, gain_conga = 0.85,
     slots = {
       [1] = { key = "decay", p = 2, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "attack", p = 5, label = "Attack", kind = "pct", min = 0, max = 1, default = 0.5 },
       [4] = { key = "sweep", p = 4, label = "Sweep", kind = "pct", min = 0, max = 1, default = 0.5 },
       [6] = { key = "tuning", p = 1, label = "Tuning", kind = "pct", min = 0, max = 1, default = 0.5 },
       [7] = { key = "drum", p = 3, label = "Drum", kind = "drum808", min = 0, max = 5, default = 1 } } },
-  SlagRim808 = { label = "808 Rim", np = 5, vel = false, tune = 4, tape = 5, gain = 1.408, level = 0.9,
+  SlagRim808 = { label = "808 Rim", short = "RIM", np = 5, vel = false, tune = 4, tape = 5, gain = 1.408, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 },
       [5] = { key = "drive", p = 3, label = "Drive", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagCl808 = { label = "808 Claves", np = 4, vel = false, tune = 3, tape = 4, gain = 1.23, level = 0.9,
+  SlagCl808 = { label = "808 Claves", short = "CL", np = 4, vel = false, tune = 3, tape = 4, gain = 1.23, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagClap808 = { label = "808 Clap", np = 5, vel = false, tune = 4, tape = 5, gain = 1.4338, level = 0.9,
+  SlagClap808 = { label = "808 Clap", short = "CP", np = 5, vel = false, tune = 4, tape = 5, gain = 1.4338, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "spread", p = 3, label = "Spread", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagMa808 = { label = "808 Maracas", np = 4, vel = false, tune = 3, tape = 4, gain = 1, level = 0.85,
+  SlagMa808 = { label = "808 Maracas", short = "MA", np = 4, vel = false, tune = 3, tape = 4, gain = 1, level = 0.85,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagCb808 = { label = "808 Cowbell", np = 5, vel = false, tune = 4, tape = 5, gain = 0.8211, level = 0.9,
+  SlagCb808 = { label = "808 Cowbell", short = "CB", np = 5, vel = false, tune = 4, tape = 5, gain = 0.8211, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "snap", p = 3, label = "Snap", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagCy808 = { label = "808 Cymbal", np = 5, vel = false, tune = 4, tape = 5, gain = 0.87, level = 0.45,
+  SlagCy808 = { label = "808 Cymbal", short = "CY", np = 5, vel = false, tune = 4, tape = 5, gain = 0.87, level = 0.45,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "snap", p = 3, label = "Snap", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagOh808 = { label = "808 OH", np = 5, vel = false, tune = 4, tape = 5, gain = 0.441, level = 0.9,
+  SlagOh808 = { label = "808 OH", short = "OH", np = 5, vel = false, tune = 4, tape = 5, gain = 0.441, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "snap", p = 3, label = "Snap", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagCh808 = { label = "808 CH", np = 5, vel = false, tune = 4, tape = 5, gain = 0.55, level = 0.72,
+  SlagCh808 = { label = "808 CH", short = "CH", np = 5, vel = false, tune = 4, tape = 5, gain = 0.55, level = 0.72,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "snap", p = 3, label = "Snap", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagBd909 = { label = "909 BD", np = 7, vel = true, tune = 6, tape = 7, gain = 0.58, level = 0.9,
+  SlagBd909 = { label = "909 BD", short = "BD", np = 7, vel = true, tune = 6, tape = 7, gain = 0.58, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 3, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "attack", p = 2, label = "Attack", kind = "pct", min = 0, max = 1, default = 0.5 },
       [4] = { key = "tune", p = 1, label = "Sweep", kind = "pct", min = 0, max = 1, default = 0.5 },
       [5] = { key = "drive", p = 4, label = "Drive", kind = "drive3", min = 0, max = 2, default = 1 },
       [6] = { key = "snap", p = 5, label = "Snap", kind = "ms", min = 0, max = 1, default = 0.5 } } },
-  SlagSd909 = { label = "909 SD", np = 8, vel = true, tune = 6, tape = 8, gain = 0.9324, level = 0.9,
+  SlagSd909 = { label = "909 SD", short = "SD", np = 8, vel = true, tune = 6, tape = 8, gain = 0.9324, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 4, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 },
@@ -80,7 +80,7 @@ V.engines = {
       [4] = { key = "sweep", p = 5, label = "Sweep", kind = "pct", min = 0, max = 1, default = 0.5 },
       [5] = { key = "drive", p = 7, label = "Drive", kind = "drive3", min = 0, max = 2, default = 1 },
       [6] = { key = "tune", p = 1, label = "Pitch", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagTom909 = { label = "909 Tom", np = 8, vel = true, tune = 6, tape = 8, gain = 0.7, level = 0.82,
+  SlagTom909 = { label = "909 Tom", short = "TOM", np = 8, vel = true, tune = 6, tape = 8, gain = 0.7, level = 0.82,
     slots = {
       [1] = { key = "decay", p = 2, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "attack", p = 5, label = "Attack", kind = "pct", min = 0, max = 1, default = 0.5 },
@@ -88,31 +88,31 @@ V.engines = {
       [5] = { key = "drive", p = 7, label = "Drive", kind = "drive3", min = 0, max = 2, default = 1 },
       [6] = { key = "tune", p = 1, label = "Pitch", kind = "pct", min = 0, max = 1, default = 0.5 },
       [7] = { key = "drum", p = 3, label = "Drum", kind = "drum909", min = 0, max = 2, default = 1 } } },
-  SlagRim909 = { label = "909 Rim", np = 6, vel = true, tune = 4, tape = 6, gain = 1.0672, level = 0.9,
+  SlagRim909 = { label = "909 Rim", short = "RIM", np = 6, vel = true, tune = 4, tape = 6, gain = 1.0672, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "click", p = 3, label = "Click", kind = "pct", min = 0, max = 1, default = 0.5 },
       [5] = { key = "drive", p = 5, label = "Drive", kind = "drive3", min = 0, max = 2, default = 1 } } },
-  SlagClap909 = { label = "909 Clap", np = 6, vel = true, tune = 4, tape = 6, gain = 1.22, level = 0.9,
+  SlagClap909 = { label = "909 Clap", short = "CP", np = 6, vel = true, tune = 4, tape = 6, gain = 1.22, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [2] = { key = "tone", p = 2, label = "Tone", kind = "pct", min = 0, max = 1, default = 0.5 },
       [3] = { key = "spread", p = 3, label = "Spread", kind = "pct", min = 0, max = 1, default = 0.5 },
       [5] = { key = "drive", p = 5, label = "Drive", kind = "drive3", min = 0, max = 2, default = 1 } } },
-  SlagCh909 = { label = "909 CH", np = 4, vel = true, tune = 2, tape = 4, gain = 0.65, level = 0.7,
+  SlagCh909 = { label = "909 CH", short = "CH", np = 4, vel = true, tune = 2, tape = 4, gain = 0.65, level = 0.7,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [5] = { key = "drive", p = 3, label = "Drive", kind = "drive2", min = 0, max = 2, default = 1 } } },
-  SlagOh909 = { label = "909 OH", np = 4, vel = true, tune = 2, tape = 4, gain = 0.6298, level = 0.9,
+  SlagOh909 = { label = "909 OH", short = "OH", np = 4, vel = true, tune = 2, tape = 4, gain = 0.6298, level = 0.9,
     slots = {
       [1] = { key = "decay", p = 1, label = "Decay", kind = "pct", min = 0, max = 1, default = 0.5 },
       [5] = { key = "drive", p = 3, label = "Drive", kind = "drive2", min = 0, max = 2, default = 1 } } },
-  SlagCrash909 = { label = "909 Crash", np = 4, vel = true, tune = 2, tape = 4, gain = 0.66, level = 0.38,
+  SlagCrash909 = { label = "909 Crash", short = "CR", np = 4, vel = true, tune = 2, tape = 4, gain = 0.66, level = 0.38,
     slots = {
       [5] = { key = "drive", p = 3, label = "Drive", kind = "drive2", min = 0, max = 2, default = 1 },
       [6] = { key = "tune", p = 1, label = "Pitch", kind = "pct", min = 0, max = 1, default = 0.5 } } },
-  SlagRide909 = { label = "909 Ride", np = 4, vel = true, tune = 2, tape = 4, gain = 0.79, level = 0.44,
+  SlagRide909 = { label = "909 Ride", short = "RD", np = 4, vel = true, tune = 2, tape = 4, gain = 0.79, level = 0.44,
     slots = {
       [5] = { key = "drive", p = 3, label = "Drive", kind = "drive2", min = 0, max = 2, default = 1 },
       [6] = { key = "tune", p = 1, label = "Pitch", kind = "pct", min = 0, max = 1, default = 0.5 } } }

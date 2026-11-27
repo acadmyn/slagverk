@@ -2,7 +2,7 @@
 
 slagverk (Swedish for "percussion") is a drum machine for norns. Its voices are circuit-level models of classic analog drum machines (808 and 909 style), plus a sample player. Play it from its own step sequencer or from any MIDI sequencer or controller, or load it into another script; lagom uses it for its drum tracks.
 
-**Status: voices, engine and Lua library done; the script is still a test script** (sequencer, voice page, MIDI and grid to come). All 20 voices (11 × 808, 9 × 909) run as SuperCollider UGens. They are Audiogrid's own DSP code, unchanged, and the null test shows them bit-identical to Audiogrid's own build in 41 of 60 test renders, with the rest at -100 dB or lower (inaudible math-library rounding), except Tape's sub-bass, which differs by up to -62 dB. See issue #1.
+**Status: voices, engine, Lua library and the step sequencer done** (voice page, MIDImix, MIDI input, grid and sampler to come). All 20 voices (11 × 808, 9 × 909) run as SuperCollider UGens. They are Audiogrid's own DSP code, unchanged, and the null test shows them bit-identical to Audiogrid's own build in 41 of 60 test renders, with the rest at -100 dB or lower (inaudible math-library rounding), except Tape's sub-bass, which differs by up to -62 dB. See issue #1.
 
 | 808 | 909 |
 |---|---|
@@ -47,6 +47,7 @@ The script (and any host, through `Slagverk.check()`) does this itself. Copy onl
 - `ugens/build.sh`: builds the plugin and the test tools on the norns
 - `lib/Engine_Slagverk.sc`: the norns engine (kits, timestamped hits, choke)
 - `lib/slagverk.lua`: the library hosts include; `lib/kit.lua` (kits, params, presets, edit API), `lib/plugin.lua` (plugin install check), `lib/voices.lua` (names and P1–P8 slots, generated)
+- `slagverk.lua`, `lib/seq.lua`, `lib/store.lua`, `lib/ui.lua`: the standalone script (x0x sequencer, files, screen)
 - `tools/voices.py`: the voice list and slot table; regenerates `voices.h`, `Slagverk.sc`, `lib/voices.lua` and `voices.json`
 - `tools/nulltest.py`: renders every voice through the UGen (non-realtime, on the norns) and compares it with the native reference, Audiogrid's fitting renderers and Audiogrid's WebAssembly build (`tools/wasmref.mjs`)
 - `tools/repl.py`: REPL client for matron (default) or sclang (`NORNS_PORT=5556`)

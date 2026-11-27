@@ -1,103 +1,83 @@
 -- slagverk
 -- 808/909 drum machine
 --
--- step 2 test script (#3):
--- K3 play/stop the test beat
--- K2 + K3 hit the selected voice
--- E1 voice, E2 knob, E3 value
--- kits: PARAMS > slagverk
+-- E1 page: steps / pattern / voice
+-- K2 play/stop, hold K2+E3 pattern
+-- steps: E2 step, E3 row,
+--   K3 on/off, K2+K3 hit voice
+-- pattern: E2 field, E3 value
+-- voice: E2 knob, E3 value, K3 hit
+-- kit: PARAMS > kit
 
 local Slagverk = include("slagverk/lib/slagverk")
 if Slagverk.check() then engine.name = "Slagverk" end
 
+local Seq = include("slagverk/lib/seq")
+local Store = include("slagverk/lib/store")
+local UI = include("slagverk/lib/ui")
+
 local kit = nil
-local beat = nil
-local cursor = 1      -- 1-8 = P1-P8, 9-13 = level, tune, pan, choke, tape
-local k2 = false
-
-local function play()
-  -- 16ths: kick 1/5/9/13, snare 5/13, closed hat on 8ths, open hat on the last 16th (chokes with the closed hat)
-  local step = 0
-  while true do
-    clock.sync(1 / 4)
-    local s = step % 16
-    if s % 4 == 0 then kit:trig(1, s == 0 and 1 or 0.8) end
-    if s == 4 or s == 12 then kit:trig(2, 0.9) end
-    if s % 2 == 0 then kit:trig(3, 0.7) end
-    if s == 14 then kit:trig(4, 0.7) end
-    step = step + 1
-  end
-end
-
-local function control(c)
-  if c <= 8 then return kit:knob_label(c), kit:knob_text(c) end
-  return kit:shared_label(c - 8), kit:shared_text(c - 8)
-end
+local redraw_coro = nil
 
 function init()
   _slagverk = { S = Slagverk }
   if Slagverk.problem() then redraw() return end
-  kit = Slagverk.Kit.new{ prefix = "kit_", name = "slagverk" }
+
+  local first = #params.params + 1
+  params:add_separator("slagverk", "slagverk")
+  params:add_control("accent", "accent", controlspec.new(0, 1, "lin", 0, 0.3, "", 0.01),
+    function(p) return string.format("%d%%", math.floor(p:get() * 100 + 0.5)) end)
+  params:set_action("accent", function(x) Seq.accent = x UI.dirty() end)
+  kit = Slagverk.Kit.new{ prefix = "kit_", name = "kit" }
   kit:add_params()
-  _slagverk.kit = kit
-  redraw()
+
+  Seq.init(kit)
+  Seq.accent = params:get("accent")
+  Seq.on_change = UI.dirty
+  UI.init(Seq, kit, Slagverk.Kit)
+  Store.init(Seq, first)
+  Store.hook_psets()
+  if Store.load_autosave() then print("slagverk: restored autosave") end
+
+  -- follow the system clock's transport (MIDI start/stop, Link)
+  clock.transport.start = function() Seq.play(true) end
+  clock.transport.stop = function() Seq.stop() end
+
+  Seq.start_loop()
+  Store.start()
+  redraw_coro = clock.run(function()
+    while true do
+      clock.sleep(1 / 15)
+      UI.redraw()
+    end
+  end)
+  _slagverk = { S = Slagverk, kit = kit, Seq = Seq, Store = Store, UI = UI }
   print("slagverk: init ok")
 end
 
-function enc(n, d)
-  if not kit then return end
-  if n == 1 then
-    kit:select(kit.selected + d)
-  elseif n == 2 then
-    cursor = util.clamp(cursor + d, 1, 13)
-  elseif n == 3 then
-    if cursor <= 8 then kit:delta_knob(cursor, d * 0.01) else kit:delta_shared(cursor - 8, d * 0.01) end
-  end
-  redraw()
-end
+function enc(n, d) if kit then UI.enc(n, d) end end
 
-function key(n, z)
-  if not kit then return end
-  if n == 2 then k2 = z == 1 end
-  if z == 0 then return end
-  if n == 3 then
-    if k2 then
-      kit:trig(kit.selected, 1)
-    elseif beat then
-      clock.cancel(beat)
-      beat = nil
-    else
-      beat = clock.run(play)
-    end
-  end
-  redraw()
-end
+function key(n, z) if kit then UI.key(n, z) end end
 
 function redraw()
+  if kit then
+    UI.redraw(true)
+    return
+  end
   screen.clear()
   screen.level(15)
-  screen.move(2, 8)
-  if Slagverk.problem() == "restart" then
-    screen.text("SYSTEM > RESTART needed")
-  elseif Slagverk.problem() then
-    screen.text("plugin missing")
-  elseif kit then
-    local v = kit.selected
-    screen.text(v .. " " .. Slagverk.Kit.engine_label(kit.voices[v].engine))
-    screen.move(126, 8)
-    screen.text_right(beat and "playing" or "stopped")
-    -- two columns: P1-P8 left, shared right
-    for c = 1, 13 do
-      local col, row = c <= 8 and 0 or 1, c <= 8 and c or c - 8
-      local label, text = control(c)
-      screen.level(c == cursor and 15 or 4)
-      screen.move(2 + col * 64, 8 + row * 7)
-      screen.text(label and (label .. " " .. text) or ((c <= 8 and "P" .. c or Slagverk.Kit.SHARED_LABELS[c - 8]) .. " -"))
-    end
-  end
+  screen.move(2, 12)
+  screen.text("slagverk")
+  screen.move(2, 30)
+  screen.text(Slagverk.problem() == "restart" and "SYSTEM > RESTART needed" or "plugin missing")
   screen.update()
 end
 
 function cleanup()
-  if beat then clock.cancel(beat) end
+  if redraw_coro then clock.cancel(redraw_coro) end
+  if kit then
+    Store.stop()
+    Seq.stop_loop()
+    Store.autosave()
+  end
 end

@@ -94,6 +94,12 @@ def default_level(ag, voice):
     need = 10 ** ((TARGET[voice] - LOUD[ag]) / 20) * min(1, TRIM.get(ag, 1))
     return round(min(1, need / gain(ag)) * 100) / 100
 
+# Short names for the step grid (at most 3 characters).
+SHORT = {"SlagBd808": "BD", "SlagSd808": "SD", "SlagTom808": "TOM", "SlagRim808": "RIM", "SlagCl808": "CL",
+         "SlagClap808": "CP", "SlagMa808": "MA", "SlagCb808": "CB", "SlagCy808": "CY", "SlagOh808": "OH",
+         "SlagCh808": "CH", "SlagBd909": "BD", "SlagSd909": "SD", "SlagTom909": "TOM", "SlagRim909": "RIM",
+         "SlagClap909": "CP", "SlagCh909": "CH", "SlagOh909": "OH", "SlagCrash909": "CR", "SlagRide909": "RD"}
+
 KIND = {"pct": (0, 1), "drive3": (0, 2), "drive2": (0, 2), "ms": (0, 1), "drum808": (0, 5), "drum909": (0, 2)}
 
 def lua(r):
@@ -111,7 +117,7 @@ def lua(r):
     lv = f"gain = {round(gain(ag), 4)}, level = {default_level(ag, voice)}"
     if r["name"] == "SlagTom808":
         lv += f", gain_conga = {round(gain('conga-808'), 4)}"
-    return (f"  {r['name']} = {{ label = \"{label}\", np = {len(names)}, vel = {'true' if r['vel'] else 'false'}, "
+    return (f"  {r['name']} = {{ label = \"{label}\", short = \"{SHORT[r['name']]}\", np = {len(names)}, vel = {'true' if r['vel'] else 'false'}, "
             f"tune = {names.index('transpose') + 1}, tape = {names.index('tape') + 1}, {lv},\n    slots = {{\n      " + ",\n      ".join(sl) + " } }")
 
 def rows():
