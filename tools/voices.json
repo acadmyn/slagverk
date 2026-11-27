@@ -1,0 +1,643 @@
+[
+ {
+  "name": "SlagBd808",
+  "cpp": "ag808::BdModule",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "click",
+    0.5
+   ],
+   [
+    "sweep",
+    0.5
+   ],
+   [
+    "drive",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": false,
+  "ref": [
+   "render808",
+   0
+  ]
+ },
+ {
+  "name": "SlagSd808",
+  "cpp": "ag808::SdModule",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "snappy",
+    0.5
+   ],
+   [
+    "sweep",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": false,
+  "ref": [
+   "render808",
+   1
+  ]
+ },
+ {
+  "name": "SlagTom808",
+  "cpp": "ag808::TomModule",
+  "params": [
+   [
+    "tuning",
+    0.5
+   ],
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "drum",
+    1
+   ],
+   [
+    "sweep",
+    0.5
+   ],
+   [
+    "attack",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": false,
+  "ref": [
+   "render808",
+   2
+  ]
+ },
+ {
+  "name": "SlagRim808",
+  "cpp": "ag808::RimModule",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "drive",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": false,
+  "ref": [
+   "render808",
+   3
+  ]
+ },
+ {
+  "name": "SlagCl808",
+  "cpp": "ag808::ClModule",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": false,
+  "ref": [
+   "render808",
+   4
+  ]
+ },
+ {
+  "name": "SlagClap808",
+  "cpp": "ag808::ClapModule",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "spread",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": false,
+  "ref": [
+   "render808",
+   5
+  ]
+ },
+ {
+  "name": "SlagMa808",
+  "cpp": "ag808::MaModule",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": false,
+  "ref": [
+   "render808",
+   6
+  ]
+ },
+ {
+  "name": "SlagCb808",
+  "cpp": "ag808::CbModule",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "snap",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": false,
+  "ref": [
+   "render808",
+   7
+  ]
+ },
+ {
+  "name": "SlagCy808",
+  "cpp": "ag808::CyModule",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "snap",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": false,
+  "ref": [
+   "render808",
+   8
+  ]
+ },
+ {
+  "name": "SlagOh808",
+  "cpp": "ag808::OhModule",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "snap",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": false,
+  "ref": [
+   "render808",
+   9
+  ]
+ },
+ {
+  "name": "SlagCh808",
+  "cpp": "ag808::ChModule",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "snap",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": false,
+  "ref": [
+   "render808",
+   10
+  ]
+ },
+ {
+  "name": "SlagBd909",
+  "cpp": "agbd909::Bd909",
+  "params": [
+   [
+    "tune",
+    0.5
+   ],
+   [
+    "attack",
+    0.5
+   ],
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "drive",
+    1
+   ],
+   [
+    "snap",
+    0.0005
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": true,
+  "ref": null
+ },
+ {
+  "name": "SlagSd909",
+  "cpp": "ag909::Sd909",
+  "params": [
+   [
+    "tune",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "snappy",
+    0.5
+   ],
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "sweep",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "drive",
+    1
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": true,
+  "ref": null
+ },
+ {
+  "name": "SlagTom909",
+  "cpp": "ag909::Tom909",
+  "params": [
+   [
+    "tune",
+    0.5
+   ],
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "drum",
+    1
+   ],
+   [
+    "sweep",
+    0.5
+   ],
+   [
+    "attack",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "drive",
+    1
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": true,
+  "ref": null
+ },
+ {
+  "name": "SlagRim909",
+  "cpp": "ag909::Rim909",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "click",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "drive",
+    1
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": true,
+  "ref": null
+ },
+ {
+  "name": "SlagClap909",
+  "cpp": "ag909::Clap909",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "tone",
+    0.5
+   ],
+   [
+    "spread",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "drive",
+    1
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": true,
+  "ref": null
+ },
+ {
+  "name": "SlagCh909",
+  "cpp": "agcym909::Ch909",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "drive",
+    1
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": true,
+  "ref": [
+   "rendercym",
+   0
+  ]
+ },
+ {
+  "name": "SlagOh909",
+  "cpp": "agcym909::Oh909",
+  "params": [
+   [
+    "decay",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "drive",
+    1
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": true,
+  "ref": [
+   "rendercym",
+   1
+  ]
+ },
+ {
+  "name": "SlagCrash909",
+  "cpp": "agcym909::Crash909",
+  "params": [
+   [
+    "tune",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "drive",
+    1
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": true,
+  "ref": [
+   "rendercym",
+   2
+  ]
+ },
+ {
+  "name": "SlagRide909",
+  "cpp": "agcym909::Ride909",
+  "params": [
+   [
+    "tune",
+    0.5
+   ],
+   [
+    "transpose",
+    0
+   ],
+   [
+    "drive",
+    1
+   ],
+   [
+    "tape",
+    0
+   ]
+  ],
+  "vel": true,
+  "ref": [
+   "rendercym",
+   3
+  ]
+ }
+]
