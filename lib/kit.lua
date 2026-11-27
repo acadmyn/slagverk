@@ -3,7 +3,7 @@
 -- The kit holds its own state (what a host stores in its set: kit:state() / kit:load_state(t)) and mirrors it to the
 -- engine. Norns params are optional (kit:add_params()); the standalone script adds them, a host may not.
 --
--- Per voice: engine (a UGen name from lib/voices.lua, or "off"), the shared controls level (0-1), tune (semitones),
+-- Per voice: engine (a UGen name from lib/voices.lua, or "off"), note (MIDI note that plays it: kit:trig_note), the shared controls level (0-1), tune (semitones),
 -- pan (-1..1), choke (0 = none, 1-4), tape (0-1), and the engine knobs in real units keyed by module param ("decay").
 -- kit:set(v, key, x) sets a shared control, kit:set_k(v, key, x) an engine knob. Level is scaled by the engine's gain
 -- (Audiogrid's level trims); choosing an engine sets Level to the engine's default.
@@ -13,6 +13,7 @@
 -- A label of nil = an empty slot (or no Tape on this engine).
 
 local V = include("slagverk/lib/voices")
+local musicutil = require("musicutil")
 
 local Kit = {}
 Kit.__index = Kit
@@ -24,6 +25,8 @@ Kit.SHARED = { "level", "tune", "pan", "choke", "tape" }
 Kit.SHARED_LABELS = { "Level", "Tune", "Pan", "Choke", "Tape" }
 Kit.RANGE = { level = { 0, 1 }, tune = { -24, 24 }, pan = { -1, 1 }, choke = { 0, 4 }, tape = { 0, 1 } }
 Kit.DIR = _path.data .. "slagverk/kits/"
+-- Each voice's MIDI note (what a host's drum lane or MIDI input plays): GM by default, by voice position.
+Kit.GM_NOTES = { 36, 38, 42, 46, 39, 45, 49, 51 }
 
 local DRUMS = {
   drum808 = { "low tom", "mid tom", "high tom", "low conga", "mid conga", "high conga" },
@@ -123,7 +126,7 @@ function Kit.new(opts)
     has_params = false,
   }, Kit)
   for v = 1, Kit.VOICES do
-    k.voices[v] = { engine = "off", level = 1, tune = 0, pan = 0, choke = 0, tape = 0, k = {} }
+    k.voices[v] = { engine = "off", note = Kit.GM_NOTES[v], level = 1, tune = 0, pan = 0, choke = 0, tape = 0, k = {} }
   end
   if Kit.ready() then engine.kit_new(id) end
   k:load_state(Kit.preset(opts.preset or "808") or Kit.PRESETS["808"])
@@ -133,6 +136,28 @@ end
 function Kit:free()
   if Kit.ready() then engine.kit_free(self.id) end
   used[self.id] = nil
+end
+
+-- Plays every voice whose note is `note` (none, one, or several layered) at velocity vel (0-1, default 1).
+function Kit:trig_note(note, vel)
+  for v = 1, Kit.VOICES do
+    if self.voices[v].note == note then self:trig(v, vel) end
+  end
+end
+
+-- The first voice with this note, or nil.
+function Kit:voice_of_note(note)
+  for v = 1, Kit.VOICES do
+    if self.voices[v].note == note then return v end
+  end
+  return nil
+end
+
+function Kit:set_note(v, note, from_param)
+  local x = self.voices[v]
+  if not x then return end
+  x.note = util.clamp(math.floor(note), 0, 127)
+  if self.has_params and not from_param then params:set(self.prefix .. "v" .. v .. "_note", x.note, true) end
 end
 
 -- Plays voice v (1-8) at velocity vel (0-1, default 1).
@@ -335,7 +360,8 @@ function Kit:state()
   for v, x in ipairs(self.voices) do
     local k = {}
     for key, val in pairs(x.k) do k[key] = val end
-    t.voices[v] = { engine = x.engine, level = x.level, tune = x.tune, pan = x.pan, choke = x.choke, tape = x.tape, k = k }
+    t.voices[v] = { engine = x.engine, note = x.note, level = x.level, tune = x.tune, pan = x.pan, choke = x.choke,
+                    tape = x.tape, k = k }
   end
   return t
 end
@@ -353,6 +379,7 @@ function Kit:load_state(t)
       x[key] = util.clamp(tonumber(s[key]) or 0, r[1], r[2])
     end
     x.choke = math.floor(x.choke + 0.5)
+    x.note = util.clamp(math.floor(tonumber(s.note) or Kit.GM_NOTES[v]), 0, 127)
     self:set_engine(v, s.engine or "off", s.k, false, s.level)
   end
 end
@@ -401,7 +428,7 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 -- params (optional)
 
-local P_PER_VOICE = 15  -- separator, engine, 5 shared, 8 slots
+local P_PER_VOICE = 16  -- separator, engine, note, 5 shared, 8 slots
 
 local engine_options = {}
 for i, name in ipairs(Kit.ENGINES) do engine_options[i] = Kit.engine_label(name) end
@@ -434,6 +461,9 @@ function Kit:add_params()
     params:add_separator(vp .. "sep", "voice " .. v)
     params:add_option(vp .. "engine", "engine", engine_options, 1)
     params:set_action(vp .. "engine", function(i) self:set_engine(v, Kit.ENGINES[i], nil, true) end)
+    params:add_number(vp .. "note", "note", 0, 127, Kit.GM_NOTES[v],
+      function(p) return musicutil.note_num_to_name(p:get(), true) end)
+    params:set_action(vp .. "note", function(n) self:set_note(v, n, true) end)
     params:add_control(vp .. "level", "level", controlspec.new(0, 1, "lin", 0, 1),
       function(p) return SHARED_TEXT.level(p:get()) end)
     params:add_control(vp .. "tune", "tune", controlspec.new(-24, 24, "lin", 0, 0, "", 1 / 48),
@@ -480,6 +510,7 @@ function Kit:sync_voice_params(v, keep_engine)
   local sep = params:lookup_param(vp .. "sep")
   sep.name = v .. " " .. Kit.engine_label(x.engine)
   if not keep_engine then params:set(vp .. "engine", engine_index[x.engine] or 1, true) end
+  params:set(vp .. "note", x.note, true)
   for _, key in ipairs(Kit.SHARED) do
     params:set(vp .. key, key == "choke" and x.choke + 1 or x[key], true)
     local show = key == "level" or e ~= nil

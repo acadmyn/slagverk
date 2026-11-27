@@ -15,7 +15,7 @@
 local S = {}
 
 -- The library's API version. Bumped when a change breaks hosts (they check S.API >= the version they were written for).
-S.API = 1
+S.API = 2  -- 2: voice notes (kit:trig_note, voice_of_note, set_note)
 
 S.plugin = include("slagverk/lib/plugin")
 S.voices = include("slagverk/lib/voices")

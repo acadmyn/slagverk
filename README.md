@@ -21,6 +21,7 @@ function init()
   kit = Slagverk.Kit.new{ prefix = "drums_", name = "drums", preset = "909" }
   kit:add_params()                                     -- optional: a PARAMS group for the kit
   kit:trig(1, 0.8)                                     -- voice 1-8, velocity 0-1
+  kit:trig_note(42, 0.8)                               -- the voice(s) whose note is 42 (GM by default)
 end
 ```
 

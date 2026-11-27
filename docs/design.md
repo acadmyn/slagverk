@@ -45,7 +45,7 @@ A norns drum machine whose synth voices sound exactly like Audiogrid's (its own 
 
 ## MIDI input
 
-- Note map per voice, **GM by default**: voices 1–8 = notes 36 38 42 46 39 45 49 51 (the same as lagom's lane defaults). Each voice's note is a param and can be learned. Velocity passes through.
+- Note map per voice, **GM by default**: voices 1–8 = notes 36 38 42 46 39 45 49 51 (the same as lagom's lane defaults). Each voice's note is part of the kit (kit state, kit presets, a `note` param per voice) and can be learned. Velocity passes through.
 - Channel param 1–16 or omni, **default 10**; device = any or a chosen port.
 
 ## Voice editing (in slagverk's library)
@@ -75,7 +75,7 @@ scsynth on norns loads plugins only from its own folders, not from `~/dust`. The
 ## lagom integration (lagom#37)
 
 - A drum track's port can be `norns` when slagverk is installed; lagom stays MIDI-only otherwise.
-- **Lane = voice**: with port `norns`, lane n plays voice n of the track's kit; the lane's note is ignored.
+- **Lane note = voice note** (user, 2026-11-27; replaced "lane n = voice n"): every kit voice has a MIDI note (the same note map as MIDI input, GM by default by position: 36 38 42 46 39 45 49 51), stored in the kit. A lane plays the voice(s) whose note is the lane's note, as with a MIDI drum machine, so lane notes pick the voice. Several voices on one note layer.
 - **One kit per drum track, stored in the lagom set** (slots switch patterns, not sounds). Kit presets load from the shared kit folder.
 - Two or more drum tracks can each use the internal output, each with its own kit.
 - lagom draws slagverk's voice page and forwards MIDImix knobs to the edit API (above).
