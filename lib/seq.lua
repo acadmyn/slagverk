@@ -26,6 +26,7 @@ Seq.pos = 0                 -- 0-based step of the current pattern that plays ne
 Seq.shown = nil             -- 1-based step last played, for the screen (nil when stopped)
 Seq.accent = 0.3            -- accent amount
 Seq.on_change = nil         -- called after something changes that the screen shows
+Seq.muted = {}              -- voice -> true: the sequencer doesn't play it (not saved)
 
 local kit
 local coro
@@ -59,7 +60,7 @@ local function play_step(p, pos)
   local s = pos + 1
   local vel = p.rows[Seq.ACCENT][s] and 1 or (1 - Seq.accent)
   for v = 1, 8 do
-    if p.rows[v][s] then kit:trig(v, vel) end
+    if p.rows[v][s] and not Seq.muted[v] then kit:trig(v, vel) end
   end
   Seq.shown = s
 end

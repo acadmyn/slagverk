@@ -6,7 +6,9 @@
 -- steps: E2 step, E3 row,
 --   K3 on/off, K2+K3 hit voice
 -- pattern: E2 field, E3 value
--- voice: E2 knob, E3 value, K3 hit
+-- voice: E2 control, E3 value,
+--   K3 hit, K2+E2 voice
+-- midimix: PARAMS > midimix
 -- kit: PARAMS > kit
 
 local Slagverk = include("slagverk/lib/slagverk")
@@ -15,6 +17,7 @@ if Slagverk.check() then engine.name = "Slagverk" end
 local Seq = include("slagverk/lib/seq")
 local Store = include("slagverk/lib/store")
 local UI = include("slagverk/lib/ui")
+local Mix = include("slagverk/lib/midimix")
 
 local kit = nil
 local redraw_coro = nil
@@ -33,11 +36,15 @@ function init()
 
   Seq.init(kit)
   Seq.accent = params:get("accent")
-  Seq.on_change = UI.dirty
-  UI.init(Seq, kit, Slagverk.Kit)
+  Seq.on_change = function() UI.dirty() Mix.update_leds() end
+  local page = Slagverk.Page.new(kit)
+  page.muted = function(v) return Seq.muted[v] end
+  Mix.init(Seq, kit, page, UI.dirty)
+  UI.init(Seq, kit, Slagverk.Kit, page)
   Store.init(Seq, first)
   Store.hook_psets()
   if Store.load_autosave() then print("slagverk: restored autosave") end
+  params:lookup_param("midimix"):bang()
 
   -- follow the system clock's transport (MIDI start/stop, Link)
   clock.transport.start = function() Seq.play(true) end
@@ -51,7 +58,7 @@ function init()
       UI.redraw()
     end
   end)
-  _slagverk = { S = Slagverk, kit = kit, Seq = Seq, Store = Store, UI = UI }
+  _slagverk = { S = Slagverk, kit = kit, Seq = Seq, Store = Store, UI = UI, Mix = Mix, page = page }
   print("slagverk: init ok")
 end
 
@@ -79,5 +86,6 @@ function cleanup()
     Store.stop()
     Seq.stop_loop()
     Store.autosave()
+    Mix.cleanup()
   end
 end

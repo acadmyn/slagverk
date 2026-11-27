@@ -10,6 +10,8 @@
 -- Engine knobs sit in slots P1-P8 by role; the edit API works on the selected voice with 0-1 values:
 --   kit:select(v)  kit:knob_label(n)  kit:knob_text(n)  kit:get_knob(n)  kit:set_knob(n, x)  kit:delta_knob(n, d)
 --   shared n = 1 level, 2 tune, 3 pan, 4 choke, 5 tape:  kit:shared_label(n)  kit:shared_text(n)  get/set/delta_shared
+--   kit:knob_text_at(n, t) / kit:shared_text_at(n, t): the text at position t (pop-ups: range ends, a knob not picked up).
+-- The voice page (lib/voicepage.lua) draws and edits a kit with this API.
 -- A label of nil = an empty slot (or no Tape on this engine).
 
 local V = include("slagverk/lib/voices")
@@ -124,6 +126,8 @@ function Kit.new(opts)
     voices = {},
     selected = 1,
     has_params = false,
+    rev = 0,        -- bumped when a voice's engine or the whole kit changes (controllers re-pick up their knobs)
+    hit_at = {},    -- voice -> util.time() of its last hit (for the screen)
   }, Kit)
   for v = 1, Kit.VOICES do
     k.voices[v] = { engine = "off", note = Kit.GM_NOTES[v], level = 1, tune = 0, pan = 0, choke = 0, tape = 0, k = {} }
@@ -163,7 +167,10 @@ end
 -- Plays voice v (1-8) at velocity vel (0-1, default 1).
 function Kit:trig(v, vel)
   local x = self.voices[v]
-  if x and x.engine ~= "off" and Kit.ready() then engine.trig(self.id, v, vel or 1) end
+  if x and x.engine ~= "off" then
+    self.hit_at[v] = util.time()
+    if Kit.ready() then engine.trig(self.id, v, vel or 1) end
+  end
 end
 
 function Kit:set_level(x)
@@ -207,6 +214,7 @@ function Kit:set_engine(v, name, knobs, from_param, level)
   if name ~= "off" and not V.engines[name] then name = "off" end
   x.engine = name
   x.k = {}
+  self.rev = self.rev + 1
   local e = V.engines[name]
   x.level = util.clamp(tonumber(level) or (e and e.level) or x.level, 0, 1)
   if e then
@@ -288,6 +296,15 @@ function Kit:knob_text(n, v)
   return s and knob_text(s, self.voices[v].k[s.key])
 end
 
+-- The text knob n would show at slot position t (0-1).
+function Kit:knob_text_at(n, t, v)
+  local s = self:slot(n, v)
+  if not s then return nil end
+  local x = from_norm(s.min, s.max, t)
+  if slot_switch(s) then x = math.floor(x + 0.5) end
+  return knob_text(s, x)
+end
+
 function Kit:get_knob(n, v)
   v = v or self.selected
   local s = self:slot(n, v)
@@ -322,6 +339,15 @@ function Kit:shared_text(n, v)
   if not self:shared_label(n, v) then return nil end
   local key = Kit.SHARED[n]
   return SHARED_TEXT[key](self.voices[v][key])
+end
+
+function Kit:shared_text_at(n, t, v)
+  if not self:shared_label(n, v) then return nil end
+  local key = Kit.SHARED[n]
+  local r = Kit.RANGE[key]
+  local x = from_norm(r[1], r[2], t)
+  if key == "choke" then x = math.floor(x + 0.5) end
+  return SHARED_TEXT[key](x)
 end
 
 function Kit:get_shared(n, v)

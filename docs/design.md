@@ -40,7 +40,7 @@ A norns drum machine whose synth voices sound exactly like Audiogrid's (its own 
 - **Controllers**:
   - norns keys and encoders (always): step editing on screen.
   - monome grid (optional): 16 × 8 = 8 voices × 16 steps, pages for longer patterns.
-  - MIDImix (optional): faders = voice levels, mutes = voice mutes, knobs = voice editing (below).
+  - MIDImix (optional, PARAMS › midimix picks the port): faders = voice levels, master fader = kit level, MUTE = sequencer mute per voice, REC ARM = select the voice, top and middle knobs = voice editing (below), bottom knobs unused, BANK LEFT/RIGHT = previous/next pattern, SOLO + BANK RIGHT = play/stop. Knobs pick up (a knob moves its value only once it meets it, after every voice, engine or kit change); faders jump.
   - MIDI keyboard/pads: play voices live, and record into the pattern.
 
 ## MIDI input
@@ -56,7 +56,7 @@ slagverk owns voice editing, so the standalone script and every host share one i
 - a **voice page** that draws into a 128 × 64 buffer the host passes in (lagom's framebuffer style: drawn in Lua, sent with one `screen.poke`);
 - an **edit API**: select a voice, set shared control n / engine knob n from a 0–1 value, read names and formatted values (for pop-ups).
 
-The host maps its controller onto the API. With a MIDImix (Elektron-style): top knob row = P1–P8, middle row = Level, Tune, Pan, Choke, Tape for the selected voice; faders and the bottom row unchanged (in lagom they keep their track functions).
+The page (`lib/voicepage.lua`, `S.Page`) is laid out in the MIDImix's 16 px columns: voice tabs, engine and note, P1–P8, then Level/Tune/Pan/Choke/Tape, then the focused control big. `page:knob(row, col, t)` takes an absolute knob with pickup; `page:popup(fb)` draws a lagom-style pop-up for the control touched last, for when the page isn't shown. The host maps its controller onto the API. With a MIDImix (Elektron-style): top knob row = P1–P8, middle row = Level, Tune, Pan, Choke, Tape for the selected voice; faders and the bottom row unchanged (in lagom they keep their track functions).
 
 ## Timing
 

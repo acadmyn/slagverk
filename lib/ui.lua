@@ -3,25 +3,29 @@
 -- E1 page: STEPS, PATTERN, VOICE. K2 play/stop (on release, unless it was held for a combo). Hold K2 + E3: pattern.
 --   STEPS    E2 step, E3 row (8 voices + accent), K3 step on/off. K2+K3 hit the row's voice, K2+E2 jump 16 steps.
 --   PATTERN  E2 field, E3 value, K3 run (copy, clear: press twice).
---   VOICE    E2 control, E3 value, K3 hit. K2+E2 voice. (Until the voice page, #5.)
+--   VOICE    the library's voice page (lib/voicepage.lua): E2 control, E3 value, K3 hit, K2+E2 voice.
+-- A MIDImix knob moved on another page shows the page's pop-up over it.
 
 local UI = {}
 
-local Seq, kit, Kit
+local F = include("slagverk/lib/fb")
+
+local Seq, kit, Kit, vpage
+local FB = F.new()
 local PAGES = { "STEPS", "PATTERN", "VOICE" }
 local page = 1
 local cur_step, cur_row = 1, 1
 local field = 1
-local control = 1          -- VOICE: 1-8 = P1-P8, 9-13 = shared
 local copy_to = 2
 local armed = nil          -- a PATTERN field waiting for its second K3
 local k2_down, k2_used = false, false
 local dirty = true
+local popup_was = false
 
 local FIELDS = { "pattern", "length", "scale", "swing", "then", "accent", "copy to", "clear" }
 
-function UI.init(seq, k, kit_class)
-  Seq, kit, Kit = seq, k, kit_class
+function UI.init(seq, k, kit_class, voice_page)
+  Seq, kit, Kit, vpage = seq, k, kit_class, voice_page
 end
 
 function UI.dirty() dirty = true end
@@ -85,12 +89,10 @@ function UI.enc(n, d)
   else
     if n == 2 and k2_down then
       k2_used = true
-      kit:select(kit.selected + d)
-      if kit.selected <= 8 then cur_row = kit.selected end
-    elseif n == 2 then
-      control = util.clamp(control + d, 1, 13)
-    elseif n == 3 then
-      if control <= 8 then kit:delta_knob(control, d * 0.01) else kit:delta_shared(control - 8, d * 0.01) end
+      vpage:select_delta(d)
+      cur_row = kit.selected
+    else
+      vpage:enc(n, d)
     end
   end
   dirty = true
@@ -158,7 +160,7 @@ local function draw_steps()
   end
   for r = 1, Seq.ROWS do
     local y = 9 + (r - 1) * 6
-    screen.level(r == cur_row and 15 or 4)
+    screen.level(r == cur_row and 15 or (Seq.muted[r] and 1 or 4))
     screen.move(0, y + 5)
     screen.text(r == Seq.ACCENT and "AC" or voice_short(r))
     for i = 1, 16 do
@@ -209,33 +211,25 @@ local function draw_pattern()
   end
 end
 
-local function draw_voice()
-  local v = kit.selected
-  screen.level(15)
-  screen.move(0, 14)
-  screen.text(v .. " " .. Kit.engine_label(kit.voices[v].engine))
-  for c = 1, 13 do
-    local col, row = c <= 8 and 0 or 1, c <= 8 and c or c - 8
-    local label, text
-    if c <= 8 then
-      label, text = kit:knob_label(c), kit:knob_text(c)
-    else
-      label, text = kit:shared_label(c - 8), kit:shared_text(c - 8)
-    end
-    screen.level(c == control and 15 or 4)
-    screen.move(col * 64, 14 + row * 6)
-    screen.text(label and (label .. " " .. text) or ((c <= 8 and "P" .. c or Kit.SHARED_LABELS[c - 8]) .. " -"))
-  end
-end
-
 function UI.redraw(force)
-  if not (dirty or force) then return end
+  -- the voice page (hit flashes, pickup ticks) and a pop-up move on their own
+  local px, py, pw, ph
+  if page ~= 3 then px, py, pw, ph = vpage:popup(FB) end
+  local popup = px ~= nil
+  if not (dirty or force or page == 3 or popup or popup_was) then return end
+  popup_was = popup
   dirty = false
   screen.clear()
   screen.font_face(1)
   screen.font_size(8)
   header()
-  if page == 1 then draw_steps() elseif page == 2 then draw_pattern() else draw_voice() end
+  if page == 1 then draw_steps() elseif page == 2 then draw_pattern() end
+  if page == 3 then
+    vpage:draw(FB)
+    F.poke(FB, 0, 8, 128, 56)
+  elseif popup then
+    F.poke(FB, px, py, pw, ph)
+  end
   screen.update()
 end
 
