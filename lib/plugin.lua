@@ -37,7 +37,10 @@ function P.check()
     P.problem = "restart"
     return false
   end
-  if not tab.contains(engine.names or {}, "Slagverk") then
+  -- an empty list means "not known yet": at boot norns resumes the last script before sclang reports its
+  -- engines. norns' own engine loader treats it the same way (engine.lua).
+  local names = engine.names or {}
+  if #names > 0 and not tab.contains(names, "Slagverk") then
     P.problem = "restart"
     print("slagverk: engine not compiled yet, restart needed")
     return false
